@@ -1,0 +1,83 @@
+/* ==========================================================================
+   A11yKit · components/tabs.css
+   --------------------------------------------------------------------------
+   HTML has no native tabs element, so this is the one component that
+   needs ARIA roles (role="tablist", "tab", "tabpanel") plus JavaScript for
+   the keyboard behavior screen reader users expect.
+
+   PROGRESSIVE ENHANCEMENT
+     Without JS: the tab buttons are hidden and every panel is shown, one
+     after another, each with its own heading. All content is reachable.
+     With JS:    tabs.js adds .is-enhanced to the wrapper. Then the tab row
+     appears, the fallback headings hide, and only one panel shows at a time.
+
+   We style from ARIA state (aria-selected="true") rather than a separate
+   ".active" class. The visible state and the announced state come from
+   the SAME attribute, so they can't disagree.
+   ========================================================================== */
+
+/* ---------- No-JS fallback ---------- */
+.tabs:not(.is-enhanced) .tabs__list {
+  display: none;
+}
+
+.tabs.is-enhanced .tabs__fallback-heading {
+  display: none;
+}
+
+/* ---------- Tab row ---------- */
+.tabs__list {
+  display: flex;
+  flex-wrap: wrap;           /* wraps at narrow widths instead of scrolling */
+  gap: var(--space-1);
+  border-bottom: 2px solid var(--color-border-ui);
+}
+
+.tabs__tab {
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  margin-bottom: -2px;       /* sit on top of the row's bottom border */
+  background: transparent;
+  border: 2px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.tabs__tab:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+/* Selected tab: color, weight AND a thick bottom bar, more than color
+   alone (WCAG 1.4.1). */
+.tabs__tab[aria-selected="true"] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  border-color: var(--color-border-ui);
+  border-bottom-color: var(--color-action-bg);
+  background-color: var(--color-bg);
+}
+
+/* ---------- Panels ---------- */
+.tabs__panel {
+  padding: var(--space-4) 0;
+}
+
+/* tabs.js puts the hidden attribute on inactive panels (base.css makes
+   hidden always win). Hidden content is removed from screen readers too,
+   which is correct for tabs. */
+
+/* The panel itself is focusable (tabindex="0") so keyboard users can reach
+   panels that contain no links or buttons, so we give it a focus ring. */
+.tabs__panel:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (forced-colors: active) {
+  .tabs__tab[aria-selected="true"] {
+    border-bottom-color: Highlight;
+  }
+}

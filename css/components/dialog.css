@@ -1,0 +1,84 @@
+/* ==========================================================================
+   A11yKit · components/dialog.css
+   --------------------------------------------------------------------------
+   Native <dialog>, opened with dialog.showModal(). The browser then:
+     - puts the dialog in the "top layer" above everything else
+     - makes the rest of the page INERT: it can't be clicked, focused or
+       read by a screen reader. Focus is trapped inside, which is what we
+       want for a modal.
+     - closes it when Escape is pressed (so the user is never stuck,
+       WCAG 2.1.2 No Keyboard Trap)
+     - announces it as a "dialog" with its name
+
+   Before <dialog>, every one of those had to be written by hand in JS,
+   and was often done badly. Our JS now only opens the dialog and returns
+   focus to the button that opened it.
+   ========================================================================== */
+
+.dialog {
+  width: min(32rem, calc(100% - 2 * var(--space-4)));  /* never wider than a phone */
+  max-height: calc(100% - 2 * var(--space-6));
+  padding: 0;
+  border: 2px solid var(--color-border-ui);  /* survives forced-colors mode */
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow: auto;  /* long content scrolls inside instead of being cut off */
+}
+
+/* Dims the page behind. It's a visual hint only: the inert behavior
+   comes from showModal(), not from this layer. */
+.dialog::backdrop {
+  background-color: var(--color-backdrop);
+}
+
+.dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+/* The heading is the dialog's accessible name (via aria-labelledby). */
+.dialog__title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-lg);
+}
+
+.dialog__body {
+  padding: var(--space-3) var(--space-5);
+}
+
+.dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: 0 var(--space-5) var(--space-5);
+}
+
+
+/* --------------------------------------------------------------------------
+   Opening animation, only when motion is OK.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: dialog-in var(--duration-base) var(--easing);
+  }
+
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(0.5rem); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Stop the page behind from scrolling while a modal is open.
+   :has() is a progressive enhancement: without it the dialog still works,
+   the background can just scroll.
+   -------------------------------------------------------------------------- */
+html:has(.dialog[open]:modal) {
+  overflow: hidden;
+}

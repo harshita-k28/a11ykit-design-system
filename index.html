@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<!-- lang tells screen readers which pronunciation rules to use (WCAG 3.1.1). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- No maximum-scale or user-scalable=no: people must always be able to pinch-zoom. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- A unique, descriptive title is the first thing a screen reader reads (WCAG 2.4.2). -->
+  <title>A11yKit: WCAG 2.2 AA Accessible Component Library</title>
+  <meta name="description" content="An accessible component library and design system built with semantic HTML, CSS custom properties and minimal JavaScript, designed to meet WCAG 2.2 Level AA.">
+
+  <!-- Library CSS: tokens first, because everything else reads from them. -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components/button.css">
+  <link rel="stylesheet" href="css/components/form.css">
+  <link rel="stylesheet" href="css/components/dialog.css">
+  <link rel="stylesheet" href="css/components/accordion.css">
+  <link rel="stylesheet" href="css/components/alert.css">
+  <link rel="stylesheet" href="css/components/tabs.css">
+  <!-- Showcase-only styles. -->
+  <link rel="stylesheet" href="css/docs.css">
+
+  <!-- NOT deferred: applies the saved theme before first paint (no flash). -->
+  <script src="js/theme.js"></script>
+  <!-- Deferred: run after the HTML is parsed, in this order. -->
+  <script src="js/dialog.js" defer></script>
+  <script src="js/alerts.js" defer></script>
+  <script src="js/form-validation.js" defer></script>
+  <script src="js/tabs.js" defer></script>
+</head>
+<body>
+
+  <!-- SKIP LINK: first focusable element on the page. -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Icon sprite: each icon is defined once and reused with <use>.
+       Hidden; every icon on the page is decorative (aria-hidden). -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="icon-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></symbol>
+    <symbol id="icon-success" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9Z"/></symbol>
+    <symbol id="icon-warning" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21Zm12-3h-2v-2h2v2Zm0-4h-2v-4h2v4Z"/></symbol>
+    <symbol id="icon-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"/></symbol>
+    <symbol id="icon-save" viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4Zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm3-10H5V5h10v4Z"/></symbol>
+  </svg>
+
+  <!-- ===================== BANNER LANDMARK ===================== -->
+  <header class="site-header">
+    <div>
+      <!-- The site name is not the h1: each page's h1 describes that page. -->
+      <p class="site-header__brand">A11yKit</p>
+      <p class="site-header__tagline">WCAG 2.2 AA component library</p>
+    </div>
+
+    <!-- Theme switcher: a native radio group. Hidden until theme.js runs. -->
+    <form class="theme-form" data-theme-switcher hidden>
+      <fieldset class="segmented">
+        <legend>Theme</legend>
+        <div class="segmented__options">
+          <label class="segmented__option"><input type="radio" name="theme" value="system"><span>System</span></label>
+          <label class="segmented__option"><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label class="segmented__option"><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          <label class="segmented__option"><input type="radio" name="theme" value="high-contrast"><span>High contrast</span></label>
+        </div>
+      </fieldset>
+    </form>
+  </header>
+
+  <div class="layout">
+
+    <!-- ===================== NAVIGATION LANDMARK =====================
+         aria-label names it: "Components, navigation". Pages with more
+         than one <nav> need a different label on each. -->
+    <nav class="site-nav" aria-label="Components">
+      <div class="site-nav__inner">
+        <ul class="site-nav__list">
+          <li><a href="#landmarks">Skip link &amp; landmarks</a></li>
+          <li><a href="#buttons">Buttons</a></li>
+          <li><a href="#forms">Form controls</a></li>
+          <li><a href="#dialog">Modal dialog</a></li>
+          <li><a href="#accordion">Accordion</a></li>
+          <li><a href="#alerts">Status alerts</a></li>
+          <li><a href="#tabs">Tabs</a></li>
+          <li><a href="#themes">Themes &amp; contrast</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- ===================== MAIN LANDMARK =====================
+         tabindex="-1" lets the skip link reliably move focus here in
+         every browser (not just scroll). -->
+    <main class="site-main" id="main" tabindex="-1">
+
+      <div class="intro">
+        <h1>A11yKit</h1>
+        <p class="intro__lead">
+          A small component library built to meet WCAG 2.2 Level AA. Every component uses native
+          HTML first and explains the accessibility decision behind it.
+        </p>
+        <ul class="principles">
+          <li><strong>Native HTML first</strong> <code>&lt;button&gt;</code>, <code>&lt;dialog&gt;</code> and <code>&lt;details&gt;</code> come with keyboard and screen reader support built in.</li>
+          <li><strong>Always-visible focus</strong> A 3px ring that is 3:1 or better against every background, in every theme.</li>
+          <li><strong>Never color alone</strong> State is shown with text, icons, borders or shape as well as color.</li>
+          <li><strong>Works without JavaScript</strong> Scripts add behavior. Content is still there without them.</li>
+        </ul>
+      </div>
+
+
+      <!-- ============================================================
+           1. SKIP LINK & LANDMARKS
+           ============================================================ -->
+      <section class="doc-section" id="landmarks" aria-labelledby="landmarks-title">
+        <h2 id="landmarks-title">Skip link &amp; landmarks</h2>
+        <p class="doc-section__summary">
+          This page is the demo. It uses a skip link and the four main landmark elements.
+        </p>
+
+        <div class="demo">
+          <p class="demo__label">Try it</p>
+          <ol>
+            <li>Reload the page and press <kbd>Tab</kbd> once. A <strong>Skip to main content</strong> link appears in the top-left corner.</li>
+            <li>Press <kbd>Enter</kbd>. Focus jumps past the header and navigation, straight to the main content.</li>
+            <li>With a screen reader on, open the landmarks list (NVDA: <kbd>Insert</kbd> + <kbd>F7</kbd>, VoiceOver: <kbd>VO</kbd> + <kbd>U</kbd>). You will see these regions:</li>
+          </ol>
+          <ul>
+            <li><code>&lt;header&gt;</code>: <strong>banner</strong> (site name, theme switcher)</li>
+            <li><code>&lt;nav aria-label="Components"&gt;</code>: <strong>Components navigation</strong></li>
+            <li><code>&lt;main&gt;</code>: <strong>main</strong> (this content)</li>
+            <li><code>&lt;footer&gt;</code>: <strong>content information</strong></li>
+          </ul>
+        </div>
+
+        <div class="doc-notes">
+          <div>
+            <h3>WCAG 2.2 AA criteria</h3>
+            <ul class="criteria">
+              <li><strong>2.4.1 Bypass Blocks (A)</strong> The skip link skips content that repeats on every page.</li>
+              <li><strong>1.3.1 Info and Relationships (A)</strong> Landmark elements make the page's regions available to assistive technology, not just visible.</li>
+              <li><strong>2.4.11 Focus Not Obscured (Minimum) (AA, new in 2.2)</strong> There is no sticky top bar to cover focused items. The navigation sticks to the side instead.</li>
+              <li><strong>2.4.3 Focus Order (A)</strong> The skip link comes first, and the source order matches the visual order.</li>
+              <li><strong>2.4.2 Page Titled (A) and 3.1.1 Language of Page (A)</strong> A descriptive <code>&lt;title&gt;</code> and <code>lang="en"</code>.</li>
+            </ul>
+          </div>
+          <div class="why">
+            <h3>Why it matters for screen reader &amp; keyboard users</h3>
+            <p>Without a skip link, a keyboard user may press <kbd>Tab</kbd> 20 or more times on every page before reaching the content. Imagine having to read the whole menu again each time you open a page.</p>
+            <p>Landmarks act as a table of contents for the layout. Screen reader users jump straight to "main" or "navigation" with one key, the way a sighted user glances at the part of the page they want.</p>
+          </div>
+        </div>
+
+        <table class="kbd-table">
+          <caption>Keyboard and screen reader keys</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Tab</kbd> (first press)</td><td>Shows and focuses the skip link</td></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Moves focus to the main content</td></tr>
+            <tr><td><kbd>D</kbd> / <kbd>Shift</kbd> + <kbd>D</kbd> (NVDA)</td><td>Next / previous landmark</td></tr>
+            <tr><td><kbd>VO</kbd> + <kbd>U</kbd> (VoiceOver)</td><td>Rotor: list landmarks and headings</td></tr>
+          </tbody>
+        </table>
+
+        <details class="code-sample">
+          <summary>Show the markup</summary>
+<pre tabindex="0"><code>&lt;body&gt;
+  &lt;a class="skip-link" href="#main"&gt;Skip to main content&lt;/a&gt;
+  &lt;header&gt; … &lt;/header&gt;
+  &lt;nav aria-label="Components"&gt; … &lt;/nav&gt;
+  &lt;main id="main" tabindex="-1"&gt; … &lt;/main&gt;
+  &lt;footer&gt; … &lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+        </details>
+      </section>
+
+
+      <!-- ============================================================
+           2. BUTTONS
+           ============================================================ -->
+      <section class="doc-section" id="buttons" aria-labelledby="buttons-title">
+        <h2 id="buttons-title">Buttons</h2>
+        <p class="doc-section__summary">
+          Real <code>&lt;button&gt;</code> elements in primary, secondary, disabled and icon-only styles.
+        </p>
+
+        <div class="demo">
+          <p class="demo__label">Live demo</p>
+
+          <div class="demo__row">
+            <div class="btn-group">
+              <!-- type="button" stops a button inside a form from submitting it by default. -->
+              <button class="btn btn--primary" type="button">Save changes</button>
+              <button class="btn btn--secondary" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <div class="demo__row">
+            <div class="btn-group">
+              <button class="btn btn--primary" type="button" disabled>Delete account</button>
+              <button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="publish-hint">Publish</button>
+            </div>
+            <p class="demo__caption" id="publish-hint">Publish is unavailable until the article has a title.</p>
+            <p class="demo__caption">
+              Press <kbd>Tab</kbd> through these. <strong>Delete account</strong> uses <code>disabled</code>, so Tab skips it.
+              <strong>Publish</strong> uses <code>aria-disabled="true"</code>, so it still gets focus and a screen reader reads the hint above.
+            </p>
+          </div>
+
+          <div class="demo__row">
+            <div class="btn-group">
+              <!-- Icon only, named with aria-label. -->
+              <button class="btn btn--secondary btn--icon" type="button" aria-label="Search">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+              </button>
+              <!-- Icon only, named with visually hidden text (also translates with page-translation tools). -->
+              <button class="btn btn--secondary btn--icon" type="button">
+                <svg aria-hidden="true"><use href="#icon-trash"></use></svg>
+                <span class="visually-hidden">Delete draft</span>
+              </button>
+              <!-- Icon + visible text: the text is the name; icon is decoration. -->
+              <button class="btn btn--primary" type="button">
+                <svg aria-hidden="true"><use href="#icon-save"></use></svg>
+                Save
+              </button>
+            </div>
+            <p class="demo__caption">Icon buttons: "Search" (aria-label), "Delete draft" (visually hidden text), "Save" (visible text).</p>
+          </div>
+        </div>
+
+        <div class="doc-notes">
+          <div>
+            <h3>WCAG 2.2 AA criteria</h3>
+            <ul class="criteria">
+              <li><strong>4.1.2 Name, Role, Value (A)</strong> <code>&lt;button&gt;</code> provides the role. Text, <code>aria-label</code> or hidden text provides the name. Disabled state is exposed.</li>
+              <li><strong>2.1.1 Keyboard (A)</strong> Native buttons work with <kbd>Enter</kbd> and <kbd>Space</kbd>, no script needed.</li>
+              <li><strong>2.5.8 Target Size (Minimum) (AA, new in 2.2)</strong> Every button is at least 44 by 44 CSS pixels. The rule asks for 24.</li>
+              <li><strong>1.4.11 Non-text Contrast (AA)</strong> Button shapes and outlines are 3:1 or better against the page.</li>
+              <li><strong>2.4.7 Focus Visible (AA)</strong> A thick, offset focus ring on every button.</li>
+              <li><strong>2.5.3 Label in Name (A)</strong> The accessible name includes the visible text, so voice control users can say "click Save".</li>
+            </ul>
+          </div>
+          <div class="why">
+            <h3>Why it matters for screen reader &amp; keyboard users</h3>
+            <p>An icon-only button without a name is announced as just "button". The user has to guess what it does, and could guess "delete" wrong.</p>
+            <p>A <code>&lt;div onclick&gt;</code> can't be reached with <kbd>Tab</kbd> at all, so keyboard users can't use it.</p>
+            <p><code>disabled</code> hides a button from the Tab order, so some users never learn it exists. <code>aria-disabled</code> keeps it findable and can explain why it's unavailable. Use it when the reason matters.</p>
+          </div>
+        </div>
+
+        <table class="kbd-table">
+          <caption>Keyboard support</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Move to the next / previous button</td></tr>
+            <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Activate the button</td></tr>
+          </tbody>
+        </table>
+
+        <details class="code-sample">
+          <summary>Show the markup</summary>
+<pre tabindex="0"><code>&lt;button class="btn btn--primary" type="button"&gt;Save changes&lt;/button&gt;
+
+&lt;!-- Discoverable but unavailable --&gt;
+&lt;button class="btn btn--primary" type="button"
+        aria-disabled="true" aria-describedby="publish-hint"&gt;Publish&lt;/button&gt;
+&lt;p id="publish-hint"&gt;Publish is unavailable until the article has a title.&lt;/p&gt;
+
+&lt;!-- Icon-only: needs an accessible name --&gt;
+&lt;button class="btn btn--secondary btn--icon" type="button" aria-label="Search"&gt;
+  &lt;svg aria-hidden="true"&gt;&lt;use href="#icon-search"&gt;&lt;/use&gt;&lt;/svg&gt;
+&lt;/button&gt;</code></pre>
+        </details>
+      </section>
+
+
+      <!-- ============================================================
+           3. FORM CONTROLS
+           ============================================================ -->
+      <section class="doc-section" id="forms" aria-labelledby="forms-title">
+        <h2 id="forms-title">Form controls</h2>
+        <p class="doc-section__summary">
+          Labelled inputs, grouped choices, required fields written out in words, and error messages linked to their fields.
+        </p>
+
+        <div class="demo">
+          <p class="demo__label">Live demo: submit it empty to see the errors</p>
+
+          <form data-validate data-error-summary="error-summary" data-status-region="form-status" action="#">
+
+            <!-- Error summary: hidden until a failed submit. tabindex="-1" lets JS focus it. -->
+            <div class="error-summary" id="error-summary" tabindex="-1" aria-labelledby="error-summary-title" role="group" hidden>
+              <h3 id="error-summary-title">There is a problem</h3>
+              <ul></ul>
+            </div>
+
+            <!-- Success message lands here (polite live region, present from page load). -->
+            <div class="live-region" role="status" id="form-status"></div>
+
+            <div class="field">
+              <label for="full-name">Full name <span class="field__required">(required)</span></label>
+              <p class="field__error" id="full-name-error" hidden></p>
+              <input class="input" id="full-name" name="name" type="text"
+                     autocomplete="name" required
+                     aria-describedby="full-name-error"
+                     data-error-required="Enter your full name">
+            </div>
+
+            <div class="field">
+              <label for="email">Email address <span class="field__required">(required)</span></label>
+              <p class="field__hint" id="email-hint">We'll only use this to reply to you.</p>
+              <p class="field__error" id="email-error" hidden></p>
+              <input class="input" id="email" name="email" type="email"
+                     autocomplete="email" required spellcheck="false"
+                     aria-describedby="email-hint email-error"
+                     data-error-required="Enter your email address"
+                     data-error-type="Enter an email address in the correct format, like name@example.com">
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone number <span class="field__required">(optional)</span></label>
+              <input class="input" id="phone" name="phone" type="tel" autocomplete="tel">
+            </div>
+
+            <!-- Radio group: the question lives in <legend>. -->
+            <fieldset class="fieldset" id="contact-method" data-required-group
+                      data-error-required="Choose how we should contact you"
+                      aria-describedby="contact-method-hint contact-method-error">
+              <legend>How should we contact you? <span class="field__required">(required)</span></legend>
+              <p class="field__hint" id="contact-method-hint">Choose one.</p>
+              <p class="field__error" id="contact-method-error" hidden></p>
+              <div class="choice">
+                <input type="radio" id="contact-email" name="contact" value="email" required>
+                <label for="contact-email">Email</label>
+              </div>
+              <div class="choice">
+                <input type="radio" id="contact-phone" name="contact" value="phone">
+                <label for="contact-phone">Phone</label>
+              </div>
+              <div class="choice">
+                <input type="radio" id="contact-post" name="contact" value="post">
+                <label for="contact-post">Post</label>
+              </div>
+            </fieldset>
+
+            <!-- Checkbox group (optional). -->
+            <fieldset class="fieldset">
+              <legend>Topics you're interested in <span class="field__required">(optional)</span></legend>
+              <div class="choice">
+                <input type="checkbox" id="topic-a11y" name="topics" value="accessibility">
+                <label for="topic-a11y">Accessibility audits</label>
+              </div>
+              <div class="choice">
+                <input type="checkbox" id="topic-tokens" name="topics" value="tokens">
+                <label for="topic-tokens">Design tokens</label>
+              </div>
+              <div class="choice">
+                <input type="checkbox" id="topic-testing" name="topics" value="testing">
+                <label for="topic-testing">Screen reader testing</label>
+              </div>
+            </fieldset>
+
+            <!-- A single required checkbox. -->
+            <div class="field">
+              <p class="field__error" id="terms-error" hidden></p>
+              <div class="choice">
+                <input type="checkbox" id="terms" name="terms" required
+                       aria-describedby="terms-error"
+                       data-error-required="Tick the box to agree to the terms">
+                <label for="terms">I agree to the demo terms <span class="field__required">(required)</span></label>
+              </div>
+            </div>
+
+            <button class="btn btn--primary" type="submit">Send message</button>
+          </form>
+        </div>
+
+        <div class="doc-notes">
+          <div>
+            <h3>WCAG 2.2 AA criteria</h3>
+            <ul class="criteria">
+              <li><strong>1.3.1 Info and Relationships (A)</strong> <code>&lt;label for&gt;</code> ties each label to its input. <code>&lt;fieldset&gt;</code> and <code>&lt;legend&gt;</code> tie each group to its question.</li>
+              <li><strong>3.3.2 Labels or Instructions (A)</strong> Visible labels (never placeholder-only), hints, and "(required)" written out.</li>
+              <li><strong>1.3.5 Identify Input Purpose (AA)</strong> <code>autocomplete="name"</code>, <code>"email"</code>, <code>"tel"</code> let browsers and assistive tools fill fields in, which helps people with motor and memory impairments.</li>
+              <li><strong>3.3.1 Error Identification (A)</strong> Each error is described in text next to its field and in the summary.</li>
+              <li><strong>3.3.3 Error Suggestion (AA)</strong> Messages say how to fix the problem ("like name@example.com"), not just "Invalid".</li>
+              <li><strong>1.4.1 Use of Color (A)</strong> Errors use an icon, a thicker border, and the word "Error", not just red.</li>
+              <li><strong>4.1.2 Name, Role, Value (A)</strong> <code>aria-invalid</code> exposes the error state. <code>aria-describedby</code> adds the hint and error to what is read.</li>
+            </ul>
+          </div>
+          <div class="why">
+            <h3>Why it matters for screen reader &amp; keyboard users</h3>
+            <p>When focus lands on the email field, a screen reader says something like: <em>"Email address, required, edit text, invalid entry. We'll only use this to reply to you. Error: Enter an email address in the correct format."</em> Everything needed is read in one go, in context.</p>
+            <p>Placeholder text is not a label. It disappears as soon as you type, is usually too low contrast, and some screen readers skip it.</p>
+            <p>Focus moves to the error summary after a failed submit. Otherwise a blind user presses Send and nothing seems to happen: the errors appeared, but out of hearing.</p>
+          </div>
+        </div>
+
+        <table class="kbd-table">
+          <caption>Keyboard support</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Move between fields and groups</td></tr>
+            <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Inside a radio group: move to and select an option</td></tr>
+            <tr><td><kbd>Space</kbd></td><td>Tick / untick a checkbox, or select the focused radio</td></tr>
+            <tr><td><kbd>Enter</kbd></td><td>In a text field: submit the form</td></tr>
+          </tbody>
+        </table>
+
+        <details class="code-sample">
+          <summary>Show the markup</summary>
+<pre tabindex="0"><code>&lt;div class="field"&gt;
+  &lt;label for="email"&gt;Email address &lt;span class="field__required"&gt;(required)&lt;/span&gt;&lt;/label&gt;
+  &lt;p class="field__hint" id="email-hint"&gt;We'll only use this to reply to you.&lt;/p&gt;
+  &lt;p class="field__error" id="email-error" hidden&gt;&lt;/p&gt;
+  &lt;input class="input" id="email" type="email" autocomplete="email" required
+         aria-describedby="email-hint email-error"&gt;
+&lt;/div&gt;
+
+&lt;fieldset class="fieldset" aria-describedby="contact-method-error"&gt;
+  &lt;legend&gt;How should we contact you? (required)&lt;/legend&gt;
+  &lt;div class="choice"&gt;
+    &lt;input type="radio" id="contact-email" name="contact" value="email" required&gt;
+    &lt;label for="contact-email"&gt;Email&lt;/label&gt;
+  &lt;/div&gt;
+  …
+&lt;/fieldset&gt;</code></pre>
+        </details>
+      </section>
+
+
+      <!-- ============================================================
+           4. MODAL DIALOG
+           ============================================================ -->
+      <section class="doc-section" id="dialog" aria-labelledby="dialog-title">
+        <h2 id="dialog-title">Modal dialog</h2>
+        <p class="doc-section__summary">
+          Native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code>. Focus is trapped inside, <kbd>Escape</kbd> closes it, and focus returns to the button that opened it.
+        </p>
+
+        <div class="demo">
+          <p class="demo__label">Live demo</p>
+
+          <!-- The "…" in the label is a common convention for "opens a dialog".
+               Hidden until dialog.js confirms it can open the dialog. -->
+          <button class="btn btn--secondary" type="button" data-dialog-open="delete-dialog" hidden>Delete draft…</button>
+          <noscript><p>This demo needs JavaScript to open the dialog.</p></noscript>
+
+          <!-- The result is reported here (polite). -->
+          <p class="live-region demo__caption" role="status" id="delete-dialog-status"></p>
+
+          <dialog class="dialog" id="delete-dialog"
+                  aria-labelledby="delete-dialog-heading"
+                  aria-describedby="delete-dialog-desc"
+                  data-dialog-status="delete-dialog-status"
+                  data-message-confirm="Draft deleted. (Demo only: nothing was really deleted.)"
+                  data-message-cancel="Cancelled. Your draft is safe.">
+            <!-- method="dialog": any submit button inside closes the dialog
+                 and sets dialog.returnValue to its value. No JS needed. -->
+            <form method="dialog">
+              <div class="dialog__header">
+                <h2 class="dialog__title" id="delete-dialog-heading">Delete this draft?</h2>
+                <button class="btn btn--secondary btn--icon" value="cancel" aria-label="Close">
+                  <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+                </button>
+              </div>
+              <div class="dialog__body">
+                <p id="delete-dialog-desc">"Quarterly accessibility report" will be permanently deleted. You can't undo this.</p>
+              </div>
+              <div class="dialog__footer">
+                <!-- autofocus: focus starts on the SAFE choice. -->
+                <button class="btn btn--secondary" value="cancel" autofocus>Cancel</button>
+                <button class="btn btn--primary" value="confirm">Delete draft</button>
+              </div>
+            </form>
+          </dialog>
+        </div>
+
+        <div class="doc-notes">
+          <div>
+            <h3>WCAG 2.2 AA criteria</h3>
+            <ul class="criteria">
+              <li><strong>2.1.2 No Keyboard Trap (A)</strong> Focus stays inside while the dialog is open, but <kbd>Escape</kbd> always closes it. A trap you can leave is allowed.</li>
+              <li><strong>2.4.3 Focus Order (A)</strong> Focus moves into the dialog on open, to the safest button, and returns to the trigger on close.</li>
+              <li><strong>4.1.2 Name, Role, Value (A)</strong> Announced as a "dialog", named by its heading (<code>aria-labelledby</code>), described by its message (<code>aria-describedby</code>).</li>
+              <li><strong>2.4.11 Focus Not Obscured (Minimum) (AA, new in 2.2)</strong> The dialog sits in the browser's top layer, so nothing can cover the focused button.</li>
+              <li><strong>2.5.8 Target Size (Minimum) (AA, new in 2.2)</strong> The close button is 44 by 44 pixels, not a tiny "×".</li>
+            </ul>
+          </div>
+          <div class="why">
+            <h3>Why it matters for screen reader &amp; keyboard users</h3>
+            <p>With a badly built modal, focus stays on the page <em>behind</em> it. A keyboard user tabs through links they can't see, and a screen reader user doesn't know a dialog opened at all.</p>
+            <p><code>showModal()</code> makes the background inert, so the screen reader only reads the dialog. On close, returning focus to "Delete draft…" puts the user back exactly where they were, instead of at the top of the page.</p>
+          </div>
+        </div>
+
+        <table class="kbd-table">
+          <caption>Keyboard support</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd> on the trigger</td><td>Open the dialog. Focus moves to "Cancel"</td></tr>
+            <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Move between the dialog's buttons</td></tr>
+            <tr><td><kbd>Escape</kbd></td><td>Close the dialog (same as Cancel). Focus returns to the trigger</td></tr>
+          </tbody>
+        </table>
+
+        <details class="code-sample">
+          <summary>Show the markup</summary>
+<pre tabindex="0"><code>&lt;button type="button" data-dialog-open="delete-dialog"&gt;Delete draft…&lt;/button&gt;
+
+&lt;dialog id="delete-dialog"
+        aria-labelledby="delete-dialog-heading"
+        aria-describedby="delete-dialog-desc"&gt;
+  &lt;form method="dialog"&gt;
+    &lt;h2 id="delete-dialog-heading"&gt;Delete this draft?&lt;/h2&gt;
+    &lt;p id="delete-dialog-desc"&gt;… You can't undo this.&lt;/p&gt;
+    &lt;button value="cancel" autofocus&gt;Cancel&lt;/button&gt;
+    &lt;button value="confirm"&gt;Delete draft&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;
+
+&lt;script&gt;
+  // dialog.js, in short:
+  trigger.addEventListener('click', () =&gt; dialog.showModal());
+  dialog.addEventListener('close', () =&gt; trigger.focus());
+&lt;/script&gt;</code></pre>
+        </details>
+      </section>
+
+
+      <!-- ============================================================
+           5. ACCORDION / DISCLOSURE
+           ============================================================ -->
+      <section class="doc-section" id="accordion" aria-labelledby="accordion-title">
+        <h2 id="accordion-title">Accordion / disclosure</h2>
+        <p class="doc-section__summary">
+          Built from <code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code>, with no JavaScript at all.
+        </p>
+
+        <div class="demo">
+          <p class="demo__label">Live demo</p>
+          <!-- One real heading for the whole group (see accordion.css for why
+               headings don't go inside <summary>). -->
+          <h3 id="faq-heading">Frequently asked questions</h3>
+          <div class="accordion" role="group" aria-labelledby="faq-heading">
+            <details class="accordion__item">
+              <summary class="accordion__summary">Does A11yKit need JavaScript?</summary>
+              <div class="accordion__panel">
+                <p>No. Every component shows its content without JavaScript. Scripts only add behavior that HTML can't do on its own, like opening a modal dialog or arrow-key navigation in tabs.</p>
+              </div>
+            </details>
+            <details class="accordion__item">
+              <summary class="accordion__summary">Is passing an automated checker enough?</summary>
+              <div class="accordion__panel">
+                <p>No. Automated tools such as axe or Lighthouse find roughly a third of accessibility issues. They can't tell whether alt text makes sense or whether focus order is logical. Manual keyboard and screen reader testing is still needed. See the README for a checklist.</p>
+              </div>
+            </details>
+            <details class="accordion__item">
+              <summary class="accordion__summary">Why not add ARIA to everything?</summary>
+              <div class="accordion__panel">
+                <p>The first rule of ARIA is: if a native HTML element already does the job, use it. ARIA only changes what assistive technology <em>hears</em>. It adds no keyboard behavior. A wrong ARIA role is worse than none, because it promises behavior that isn't there.</p>
+                <p>Read more in the <a href="https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/">ARIA Authoring Practices "Read Me First"</a>.</p>
+              </div>
+            </details>
+            <details class="accordion__item">
+              <summary class="accordion__summary">Which browsers are supported?</summary>
+              <div class="accordion__panel">
+                <p>Current versions of Chrome, Edge, Firefox and Safari. A11yKit uses <code>&lt;dialog&gt;</code>, <code>:focus-visible</code> and the CSS <code>light-dark()</code> function, which all major browsers have supported since 2024.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="doc-notes">
+          <div>
+            <h3>WCAG 2.2 AA criteria</h3>
+            <ul class="criteria">
+              <li><strong>4.1.2 Name, Role, Value (A)</strong> <code>&lt;summary&gt;</code> is announced as a button with its "expanded" or "collapsed" state, without any ARIA.</li>
+              <li><strong>2.1.1 Keyboard (A)</strong> <kbd>Enter</kbd> and <kbd>Space</kbd> toggle each panel natively.</li>
+              <li><strong>1.3.1 Info and Relationships (A)</strong> A real heading names the group, and each panel's content follows its toggle in the source.</li>
+              <li><strong>1.4.11 Non-text Contrast (AA)</strong> The chevron and dividers are 3:1 or better. The chevron changes direction as well as appearance.</li>
+            </ul>
+          </div>
+          <div class="why">
+            <h3>Why it matters for screen reader &amp; keyboard users</h3>
+            <p>A screen reader announces <em>"Does A11yKit need JavaScript?, button, collapsed"</em>. The user knows it's a control, what it reveals, and its current state.</p>
+            <p>Hand-built accordions made from <code>&lt;div&gt;</code>s often forget <code>aria-expanded</code> or keyboard support. <code>&lt;details&gt;</code> can't forget them, because they're built in.</p>
+            <p>Collapsed content is also still found by find-in-page in Chromium browsers, which open the matching panel automatically.</p>
+          </div>
+        </div>
+
+        <table class="kbd-table">
+          <caption>Keyboard support</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Move between toggles (and links inside open panels)</td></tr>
+            <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Open or close the focused panel</td></tr>
+          </tbody>
+        </table>
+
+        <details class="code-sample">
+          <summary>Show the markup</summary>
+<pre tabindex="0"><code>&lt;h3 id="faq-heading"&gt;Frequently asked questions&lt;/h3&gt;
+&lt;div class="accordion" role="group" aria-labelledby="faq-heading"&gt;
+  &lt;details class="accordion__item"&gt;
+    &lt;summary class="accordion__summary"&gt;Does A11yKit need JavaScript?&lt;/summary&gt;
+    &lt;div class="accordion__panel"&gt;
+      &lt;p&gt;No. …&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/details&gt;
+&lt;/div&gt;
+
+&lt;!-- Only one open at a time? Add the same name to each: --&gt;
+&lt;details name="faq"&gt; … &lt;/details&gt;</code></pre>
+        </details>
+      </section>
+
+
+      <!-- ============================================================
+           6. STATUS ALERTS
+           ============================================================ -->
+      <section class="doc-section" id="alerts" aria-labelledby="alerts-title">
+        <h2 id="alerts-title">Status alerts &amp; notifications</h2>
+        <p class="doc-section__summary">
+          Static messages for content already on the page, and live regions (<code>role="status"</code>, <code>role="alert"</code>) for messages that appear later.
+        </p>
+
+        <div class="demo">
+          <p class="demo__label">Static messages (no role: already present on page load)</p>
+
+          <div class="alert alert--info">
+            <svg class="alert__icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+            <div class="alert__content"><strong class="alert__title">Note:</strong> Scheduled maintenance on Sunday from 02:00 to 04:00 UTC.</div>
+          </div>
+          <div class="alert alert--success">
+            <svg class="alert__icon" aria-hidden="true"><use href="#icon-success"></use></svg>
+            <div class="alert__content"><strong class="alert__title">Success:</strong> Your profile has been updated.</div>
+          </div>
+          <div class="alert alert--warning">
+            <svg class="alert__icon" aria-hidden="true"><use href="#icon-warning"></use></svg>
+            <div class="alert__content"><strong class="alert__title">Warning:</strong> Your password expires in 7 days.</div>
+          </div>
+          <div class="alert alert--error">
+            <svg class="alert__icon" aria-hidden="true"><use href="#icon-error"></use></svg>
+            <div class="alert__content"><strong class="alert__title">Error:</strong> We couldn't load your invoices. Try again in a few minutes.</div>
+          </div>
+        </div>
+
+        <div class="demo">
+          <p class="demo__label">Live regions: turn on a screen reader and press these</p>
+          <div class="btn-group">
+            <button class="btn btn--primary" type="button" hidden
+                    data-announce="demo-status" data-announce-type="success"
+                    data-announce-title="Saved:" data-announce-message=" Draft saved at {time}.">
+              Save draft (polite status)
+            </button>
+            <button class="btn btn--secondary" type="button" hidden
+                    data-announce="demo-alert" data-announce-type="error"
+                    data-announce-title="Connection lost:" data-announce-message=" Your changes are stored on this device and will sync when you're back online.">
+              Simulate error (assertive alert)
+            </button>
+            <button class="btn btn--secondary" type="button" hidden data-announce-clear="demo-status demo-alert">
+              Clear messages
+            </button>
+          </div>
+          <noscript><p>The live region demo needs JavaScript.</p></noscript>
+
+          <!-- Empty live regions, present from page load. -->
+          <div class="stack demo__regions">
+            <div class="live-region" role="status" id="demo-status"></div>
+            <div class="live-region" role="alert" id="demo-alert"></div>
+          </div>
+        </div>
+
+        <div class="doc-notes">
+          <div>
+            <h3>WCAG 2.2 AA criteria</h3>
+            <ul class="criteria">
+              <li><strong>4.1.3 Status Messages (AA)</strong> Messages that appear without a focus change are announced through <code>role="status"</code> (polite) or <code>role="alert"</code> (assertive).</li>
+              <li><strong>1.4.1 Use of Color (A)</strong> Each type has its own icon and a text label ("Warning:"), as well as a color.</li>
+              <li><strong>2.2.1 Timing Adjustable (A)</strong> Messages never disappear on a timer. They stay until cleared or replaced.</li>
+              <li><strong>1.4.3 Contrast (Minimum) (AA)</strong> Text is 14:1 or better on every tinted background. Colored titles are 5.8:1 or better.</li>
+            </ul>
+          </div>
+          <div class="why">
+            <h3>Why it matters for screen reader &amp; keyboard users</h3>
+            <p>A sighted user sees "Draft saved" pop up in the corner. A screen reader user hears nothing, unless the message is put in a live region, which reads it without moving focus.</p>
+            <p><strong>Polite vs assertive:</strong> <code>role="status"</code> waits for a pause, so it's good for confirmations. <code>role="alert"</code> interrupts mid-sentence, so save it for urgent problems. Too many alerts make users tune them out.</p>
+            <p>The live region must already be in the page, empty, before the message is added. Otherwise many screen readers miss it.</p>
+          </div>
+        </div>
+
+        <table class="kbd-table">
+          <caption>Keyboard support</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd> on a demo button</td><td>Adds a message. It is announced without moving focus</td></tr>
+          </tbody>
+        </table>
+
+        <details class="code-sample">
+          <summary>Show the markup</summary>
+<pre tabindex="0"><code>&lt;!-- In the page from the start, empty --&gt;
+&lt;div class="live-region" role="status" id="demo-status"&gt;&lt;/div&gt;
+&lt;div class="live-region" role="alert"  id="demo-alert"&gt;&lt;/div&gt;
+
+&lt;!-- What JS inserts later --&gt;
+&lt;div class="alert alert--success"&gt;
+  &lt;svg class="alert__icon" aria-hidden="true"&gt;&lt;use href="#icon-success"&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;div class="alert__content"&gt;
+    &lt;strong class="alert__title"&gt;Saved:&lt;/strong&gt; Draft saved at 10:42.
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </details>
+      </section>
+
+
+      <!-- ============================================================
+           7. TABS
+           ============================================================ -->
+      <section class="doc-section" id="tabs" aria-labelledby="tabs-title">
+        <h2 id="tabs-title">Tabs</h2>
+        <p class="doc-section__summary">
+          The ARIA tabs pattern with arrow-key navigation. The only component here that needs ARIA roles, because HTML has no native tabs element.
+        </p>
+
+        <div class="demo">
+          <p class="demo__label">Live demo</p>
+
+          <div class="tabs" data-tabs>
+            <div class="tabs__list" role="tablist" aria-label="Getting started with A11yKit">
+              <button class="tabs__tab" type="button" role="tab" id="tab-install" aria-controls="panel-install" aria-selected="true">Install</button>
+              <button class="tabs__tab" type="button" role="tab" id="tab-use" aria-controls="panel-use" aria-selected="false">Use a component</button>
+              <button class="tabs__tab" type="button" role="tab" id="tab-customize" aria-controls="panel-customize" aria-selected="false">Customize tokens</button>
+            </div>
+
+            <div class="tabs__panel" role="tabpanel" id="panel-install" aria-labelledby="tab-install" tabindex="0">
+              <h3 class="tabs__fallback-heading">Install</h3>
+              <p>Copy the <code>css/</code> and <code>js/</code> folders into your project, then link the files you need. Load <code>tokens.css</code> first.</p>
+<pre><code>&lt;link rel="stylesheet" href="css/tokens.css"&gt;
+&lt;link rel="stylesheet" href="css/base.css"&gt;
+&lt;link rel="stylesheet" href="css/components/button.css"&gt;</code></pre>
+            </div>
+
+            <div class="tabs__panel" role="tabpanel" id="panel-use" aria-labelledby="tab-use" tabindex="0">
+              <h3 class="tabs__fallback-heading">Use a component</h3>
+              <p>Write normal, semantic HTML and add the component's class. The HTML element does the accessibility work. The class only adds the look.</p>
+<pre><code>&lt;button class="btn btn--primary" type="button"&gt;Save&lt;/button&gt;</code></pre>
+            </div>
+
+            <div class="tabs__panel" role="tabpanel" id="panel-customize" aria-labelledby="tab-customize" tabindex="0">
+              <h3 class="tabs__fallback-heading">Customize tokens</h3>
+              <p>Change a semantic token and every component follows. Re-check the contrast ratio of any color you change.</p>
+<pre><code>:root {
+  --color-action-bg: light-dark(#1d4ed8, #8ab4ff);
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="doc-notes">
+          <div>
+            <h3>WCAG 2.2 AA criteria</h3>
+            <ul class="criteria">
+              <li><strong>4.1.2 Name, Role, Value (A)</strong> <code>role="tab"</code>, <code>aria-selected</code> and <code>aria-controls</code> expose which tab is active and which panel it shows.</li>
+              <li><strong>2.1.1 Keyboard (A)</strong> Arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between tabs. <kbd>Tab</kbd> moves into the panel.</li>
+              <li><strong>1.3.1 Info and Relationships (A)</strong> Each panel is labelled by its tab. Without JS, each panel keeps a real heading.</li>
+              <li><strong>2.4.3 Focus Order (A)</strong> The tab row is one stop in the Tab order (roving tabindex), so users aren't forced through every tab.</li>
+              <li><strong>1.4.1 Use of Color (A)</strong> The selected tab has a thick bar, bold text and a border, as well as a color change.</li>
+            </ul>
+          </div>
+          <div class="why">
+            <h3>Why it matters for screen reader &amp; keyboard users</h3>
+            <p>A screen reader announces <em>"Use a component, tab, 2 of 3, selected"</em>, so the user knows how many tabs there are and where they are.</p>
+            <p>Arrow keys between tabs, then <kbd>Tab</kbd> into the content, is how tabs work in desktop software. Screen reader users expect it. If every tab were a separate Tab stop, getting to the content would take extra key presses each time.</p>
+            <p>If JavaScript fails, the tabs disappear and all three panels show as normal sections, so no content is lost.</p>
+          </div>
+        </div>
+
+        <table class="kbd-table">
+          <caption>Keyboard support</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Tab</kbd></td><td>Move into the tab row (onto the selected tab), then into the panel</td></tr>
+            <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Previous / next tab (wraps around)</td></tr>
+            <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First / last tab</td></tr>
+          </tbody>
+        </table>
+
+        <details class="code-sample">
+          <summary>Show the markup</summary>
+<pre tabindex="0"><code>&lt;div class="tabs" data-tabs&gt;
+  &lt;div role="tablist" aria-label="Getting started with A11yKit"&gt;
+    &lt;button role="tab" id="tab-install" aria-controls="panel-install"
+            aria-selected="true"&gt;Install&lt;/button&gt;
+    &lt;button role="tab" id="tab-use" aria-controls="panel-use"
+            aria-selected="false" tabindex="-1"&gt;Use a component&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div role="tabpanel" id="panel-install" aria-labelledby="tab-install" tabindex="0"&gt;…&lt;/div&gt;
+  &lt;div role="tabpanel" id="panel-use" aria-labelledby="tab-use" tabindex="0" hidden&gt;…&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </details>
+      </section>
+
+
+      <!-- ============================================================
+           8. THEMES & CONTRAST
+           ============================================================ -->
+      <section class="doc-section" id="themes" aria-labelledby="themes-title">
+        <h2 id="themes-title">Themes &amp; contrast</h2>
+        <p class="doc-section__summary">
+          Light, dark and high-contrast themes from one set of semantic tokens. Use the <strong>Theme</strong> switcher in the header. With no choice saved, A11yKit follows your operating system.
+        </p>
+
+        <div class="demo">
+          <p class="demo__label">Measured contrast ratios</p>
+          <!-- A real data table: caption + th scope, so screen readers read
+               the column and row header with each value. -->
+          <!-- If the table is wider than the screen, it scrolls inside this box.
+               tabindex="0" lets keyboard users focus the box and scroll it with
+               the arrow keys; role="region" + a name tells screen readers what it is. -->
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Contrast ratios table, scrollable">
+            <table class="kbd-table">
+              <caption>Contrast ratio of each token pair, by theme</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Pair</th>
+                  <th scope="col">Required</th>
+                  <th scope="col">Light</th>
+                  <th scope="col">Dark</th>
+                  <th scope="col">High contrast</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Body text on page</th><td>4.5:1</td><td>16.5:1</td><td>15.3:1</td><td>21:1</td></tr>
+                <tr><th scope="row">Muted text on page</th><td>4.5:1</td><td>7.8:1</td><td>9.5:1</td><td>21:1</td></tr>
+                <tr><th scope="row">Links on page</th><td>4.5:1</td><td>6.7:1</td><td>10.1:1</td><td>19.8:1</td></tr>
+                <tr><th scope="row">Primary button label</th><td>4.5:1</td><td>6.7:1</td><td>9.0:1</td><td>21:1</td></tr>
+                <tr><th scope="row">Input borders on page</th><td>3:1</td><td>4.8:1</td><td>5.9:1</td><td>21:1</td></tr>
+                <tr><th scope="row">Focus ring on page</th><td>3:1</td><td>7.1:1</td><td>12.9:1</td><td>13.7:1</td></tr>
+                <tr><th scope="row">Error text on error tint</th><td>4.5:1</td><td>5.8:1</td><td>7.0:1</td><td>10.4:1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="doc-notes">
+          <div>
+            <h3>WCAG 2.2 AA criteria</h3>
+            <ul class="criteria">
+              <li><strong>1.4.3 Contrast (Minimum) (AA)</strong> All text is 4.5:1 or better in every theme.</li>
+              <li><strong>1.4.11 Non-text Contrast (AA)</strong> Borders, icons and focus rings are 3:1 or better in every theme.</li>
+              <li><strong>2.4.7 Focus Visible (AA)</strong> The focus color is unique in each theme: violet, amber, or cyan.</li>
+              <li><strong>Beyond AA: 1.4.6 Contrast (Enhanced) (AAA)</strong> The high-contrast theme passes the stricter 7:1 level.</li>
+            </ul>
+          </div>
+          <div class="why">
+            <h3>Why it matters for screen reader &amp; keyboard users</h3>
+            <p>Many keyboard users can see the screen, and many have low vision. A focus ring that blends into a dark background makes the page unusable for them.</p>
+            <p>A11yKit respects the operating system's <em>dark mode</em>, <em>increase contrast</em> and <em>reduce motion</em> settings, and Windows <em>contrast themes</em>. People set these once for a reason, and every site should honor them.</p>
+          </div>
+        </div>
+
+        <table class="kbd-table">
+          <caption>Keyboard support (theme switcher)</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Tab</kbd></td><td>Move into the theme group (onto the selected option)</td></tr>
+            <tr><td><kbd>←</kbd> <kbd>→</kbd> / <kbd>↑</kbd> <kbd>↓</kbd></td><td>Choose another theme. It applies immediately</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================== CONTENTINFO LANDMARK ===================== -->
+  <footer class="site-footer">
+    <p>A11yKit: a portfolio project. Semantic HTML, CSS custom properties and minimal JavaScript, designed to meet WCAG 2.2 Level AA. See README.md for the keyboard and screen reader testing checklist.</p>
+  </footer>
+
+</body>
+</html>

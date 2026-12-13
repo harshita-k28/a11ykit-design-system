@@ -1,0 +1,292 @@
+/* ==========================================================================
+   A11yKit · tokens.css
+   --------------------------------------------------------------------------
+   Design tokens are named values (colors, sizes, spacing) that every other
+   file reads from. Change a token here and every component updates.
+
+   Two layers:
+     1. PALETTE   raw colors with neutral names (--blue-700). Never used
+                  directly by components.
+     2. SEMANTIC  colors named by their JOB (--color-text, --color-error).
+                  Components only use these. A theme just re-points the
+                  semantic layer at different palette colors.
+
+   Why two layers? If a component said "blue-700", switching to dark mode
+   would mean editing every component. Because it says "action background",
+   only this file has to know what that looks like in each theme.
+
+   CONTRAST: every pairing below was measured with the WCAG formula.
+   The ratio is in the comment. Targets:
+     4.5:1  normal text                       (WCAG 1.4.3 Contrast Minimum)
+     3:1    large text, borders, icons, focus (WCAG 1.4.11 Non-text Contrast)
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. PALETTE (raw colors)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Neutrals */
+  --white:     #ffffff;
+  --black:     #000000;
+  --gray-50:   #f4f6f9;
+  --gray-100:  #e6e8ec;
+  --gray-500:  #6b7280;
+  --gray-600:  #4a5363;
+  --gray-900:  #1a1f2b;
+  --night-900: #121417;
+  --night-800: #1c1f24;
+  --night-600: #2a2e35;
+  --night-400: #8a93a0;
+  --night-200: #b4bac4;
+  --night-50:  #e8eaed;
+
+  /* Brand blue */
+  --blue-50:   #e8effd;
+  --blue-200:  #b3cdff;
+  --blue-300:  #9cc1ff;
+  --blue-400:  #8ab4ff;
+  --blue-700:  #1d4ed8;
+  --blue-900:  #1e3a8a;
+  --blue-950:  #0b1220;
+  --blue-night:#14233d;
+
+  /* Focus */
+  --violet-700: #6d28d9;
+  --amber-300:  #ffd34d;
+  --cyan-400:   #00e5ff;
+
+  /* Feedback */
+  --red-50:    #fdecea;
+  --red-300:   #ff8a80;
+  --red-700:   #b42318;
+  --red-night: #3a1714;
+  --green-50:  #e7f5eb;
+  --green-300: #6fdc8c;
+  --green-700: #13692c;
+  --green-night:#12301c;
+  --orange-50: #fff3dc;
+  --orange-300:#ffc266;
+  --orange-800:#8a4b00;
+  --orange-night:#36260a;
+}
+
+
+/* --------------------------------------------------------------------------
+   2. SEMANTIC COLORS: light + dark
+   --------------------------------------------------------------------------
+   light-dark(A, B) is a modern CSS function: it gives A when the element's
+   color-scheme is light, B when it is dark. Holding both values on one line
+   keeps each light/dark pair side by side for easy comparison.
+
+   color-scheme: light dark   means "follow the operating system setting".
+   The theme switcher overrides it by setting data-theme on <html>.
+   It also makes native parts (scrollbars, date pickers, checkboxes) match.
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light dark;
+
+  /*                         LIGHT              DARK                 ratio L / D       */
+  --color-bg:       light-dark(var(--white),    var(--night-900));
+  --color-surface:  light-dark(var(--gray-50),  var(--night-800));
+  --color-text:     light-dark(var(--gray-900), var(--night-50));    /* 16.5 / 15.3 */
+  --color-text-muted:light-dark(var(--gray-600),var(--night-200));   /*  7.8 /  9.5 */
+  --color-link:     light-dark(var(--blue-700), var(--blue-300));    /*  6.7 / 10.1 */
+
+  /* Buttons: label on background */
+  --color-action-bg:       light-dark(var(--blue-700), var(--blue-400)); /* shape vs page 6.7 / 8.8 */
+  --color-action-bg-hover: light-dark(var(--blue-900), var(--blue-200));
+  --color-action-text:     light-dark(var(--white),    var(--blue-950)); /* 6.7 / 9.0 (hover 10.4 / 11.7) */
+
+  /* Borders of inputs, checkboxes, cards: must be 3:1 against the page so
+     people with low vision can find where to click (1.4.11). */
+  --color-border-ui: light-dark(var(--gray-500), var(--night-400));   /*  4.8 /  5.9 */
+  /* Decorative dividers only. Exempt from contrast, never the sole cue. */
+  --color-border-subtle: light-dark(var(--gray-100), var(--night-600));
+
+  /* Focus ring: a color that appears nowhere else, so it never blends in. */
+  --color-focus: light-dark(var(--violet-700), var(--amber-300));     /*  7.1 / 12.9 */
+
+  /* Disabled: WCAG exempts inactive controls from contrast rules, but we
+     still keep the label readable instead of fading it to nothing. */
+  --color-disabled-bg:   light-dark(var(--gray-100), var(--night-600));
+  --color-disabled-text: light-dark(var(--gray-600), var(--night-200));
+
+  /* Feedback: text color + matching tinted background */
+  --color-error:      light-dark(var(--red-700),    var(--red-300));      /* on tint 5.8 / 7.0 */
+  --color-error-bg:   light-dark(var(--red-50),     var(--red-night));
+  --color-success:    light-dark(var(--green-700),  var(--green-300));    /* on tint 6.1 / 8.4 */
+  --color-success-bg: light-dark(var(--green-50),   var(--green-night));
+  --color-warning:    light-dark(var(--orange-800), var(--orange-300));   /* on tint 6.2 / 9.2 */
+  --color-warning-bg: light-dark(var(--orange-50),  var(--orange-night));
+  --color-info:       light-dark(var(--blue-700),   var(--blue-300));     /* on tint 5.8 / 8.6 */
+  --color-info-bg:    light-dark(var(--blue-50),    var(--blue-night));
+
+  --color-backdrop: rgb(0 0 0 / 0.6);  /* behind modal dialogs */
+}
+
+/* Explicit choices from the theme switcher win over the OS setting. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+
+/* --------------------------------------------------------------------------
+   3. HIGH-CONTRAST THEME
+   --------------------------------------------------------------------------
+   Pure black and white with bright accents. Text reaches 10:1 to 21:1,
+   above even the stricter AAA level (7:1). Helpful for low vision, bright
+   sunlight, or older screens.
+
+   The same token block appears twice ON PURPOSE:
+     a) when the user picks "High contrast" in the switcher, and
+     b) when the OS asks for more contrast (prefers-contrast: more) and the
+        user has not picked a theme. CSS can't combine an attribute selector
+        and a media query in one rule, so we repeat it.
+   -------------------------------------------------------------------------- */
+:root[data-theme="high-contrast"] {
+  color-scheme: dark;
+  --color-bg: var(--black);
+  --color-surface: var(--black);
+  --color-text: var(--white);                 /* 21:1   */
+  --color-text-muted: var(--white);           /* 21:1   */
+  --color-link: #ffff66;                      /* 19.8:1 */
+  --color-action-bg: var(--white);
+  --color-action-bg-hover: #ffff66;
+  --color-action-text: var(--black);          /* 21:1   */
+  --color-border-ui: var(--white);            /* 21:1   */
+  --color-border-subtle: var(--white);
+  --color-focus: var(--cyan-400);             /* 13.7:1 */
+  --color-disabled-bg: var(--black);
+  --color-disabled-text: #c8c8c8;
+  --color-error: #ff9b9b;                     /* 10.4:1 */
+  --color-error-bg: var(--black);
+  --color-success: #7dff9b;                   /* 16.7:1 */
+  --color-success-bg: var(--black);
+  --color-warning: #ffd166;                   /* 14.6:1 */
+  --color-warning-bg: var(--black);
+  --color-info: #8fd3ff;                      /* 12.9:1 */
+  --color-info-bg: var(--black);
+  --color-backdrop: rgb(0 0 0 / 0.85);
+  --border-width-ui: 2px;                     /* thicker outlines too */
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg: var(--black);
+    --color-surface: var(--black);
+    --color-text: var(--white);
+    --color-text-muted: var(--white);
+    --color-link: #ffff66;
+    --color-action-bg: var(--white);
+    --color-action-bg-hover: #ffff66;
+    --color-action-text: var(--black);
+    --color-border-ui: var(--white);
+    --color-border-subtle: var(--white);
+    --color-focus: var(--cyan-400);
+    --color-disabled-bg: var(--black);
+    --color-disabled-text: #c8c8c8;
+    --color-error: #ff9b9b;
+    --color-error-bg: var(--black);
+    --color-success: #7dff9b;
+    --color-success-bg: var(--black);
+    --color-warning: #ffd166;
+    --color-warning-bg: var(--black);
+    --color-info: #8fd3ff;
+    --color-info-bg: var(--black);
+    --color-backdrop: rgb(0 0 0 / 0.85);
+    --border-width-ui: 2px;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   4. TYPOGRAPHY
+   --------------------------------------------------------------------------
+   Sizes are in rem (relative to the browser's base font size, usually 16px).
+   If someone sets a bigger default font in their browser, everything grows
+   with it. px would ignore that setting (WCAG 1.4.4 Resize Text).
+   The scale multiplies by 1.25 at each step (a "major third").
+   -------------------------------------------------------------------------- */
+:root {
+  --font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+
+  --font-size-sm:  0.875rem;  /* 14px: fine print only, never body copy */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-md:  1.25rem;   /* 20px */
+  --font-size-lg:  1.5625rem; /* 25px */
+  --font-size-xl:  1.953rem;  /* 31px */
+  --font-size-2xl: 2.441rem;  /* 39px */
+
+  /* 1.5 line height for body text matches WCAG's text-spacing guidance
+     (1.4.12) and is easier to track for people with dyslexia. */
+  --line-height-base: 1.5;
+  --line-height-tight: 1.2;   /* headings only */
+
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  /* Long lines are tiring to read. ~70 characters is comfortable. */
+  --measure: 70ch;
+}
+
+
+/* --------------------------------------------------------------------------
+   5. SPACING, SHAPE, SIZE
+   -------------------------------------------------------------------------- */
+:root {
+  --space-1: 0.25rem;  /*  4px */
+  --space-2: 0.5rem;   /*  8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+
+  --border-width-ui: 1px;
+
+  /* TARGET SIZE: WCAG 2.2 added 2.5.8 Target Size (Minimum), 24x24 CSS px.
+     We use 44px (the AAA / Apple / Google guideline) so buttons are easy to
+     hit for people with tremors, on touch screens, or using a head pointer. */
+  --target-min: 2.75rem;  /* 44px */
+}
+
+
+/* --------------------------------------------------------------------------
+   6. FOCUS RING
+   --------------------------------------------------------------------------
+   A thick outline with a small gap (offset). The gap shows the page color
+   between the control and the ring, so the ring stays visible even when
+   the control itself is a similar color.
+   -------------------------------------------------------------------------- */
+:root {
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --focus-ring: var(--focus-width) solid var(--color-focus);
+}
+
+
+/* --------------------------------------------------------------------------
+   7. MOTION
+   --------------------------------------------------------------------------
+   Some people get dizzy or nauseous from animation (vestibular disorders).
+   Operating systems have a "reduce motion" setting; we honor it by setting
+   every duration to 0.
+   -------------------------------------------------------------------------- */
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --easing: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

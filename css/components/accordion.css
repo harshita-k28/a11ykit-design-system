@@ -1,0 +1,81 @@
+/* ==========================================================================
+   A11yKit · components/accordion.css
+   --------------------------------------------------------------------------
+   Built on <details> + <summary>. With ZERO JavaScript the browser gives:
+     - a focusable toggle that opens with Enter or Space
+     - "expanded" / "collapsed" announced by screen readers
+     - find-in-page (Ctrl+F) that opens a closed panel when it matches text
+       inside, in Chromium browsers
+
+   A note on headings: it's tempting to write <summary><h3>…</h3></summary>.
+   But <summary> acts like a button, and several screen reader + browser
+   combinations flatten everything inside a button into plain text, so the
+   heading disappears from the headings list. We put ONE real heading above
+   the whole accordion instead. If each panel truly needs its own heading,
+   use the <h3><button aria-expanded> pattern instead (needs JS).
+
+   Want only one panel open at a time? Give every <details> the same name
+   attribute (<details name="faq">). It's built into the browser, no JS.
+   We don't do it by default: people often want two panels open to compare.
+   ========================================================================== */
+
+.accordion {
+  max-width: 40rem;
+  border-top: var(--border-width-ui) solid var(--color-border-ui);
+}
+
+.accordion__item {
+  border-bottom: var(--border-width-ui) solid var(--color-border-ui);
+}
+
+.accordion__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-2);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+
+  /* Remove the default triangle: we draw our own below. */
+  list-style: none;
+}
+
+/* Safari still uses this older selector for the triangle. */
+.accordion__summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion__summary:hover {
+  background-color: var(--color-surface);
+  text-decoration: underline;
+}
+
+/* Our chevron is drawn with BORDERS, not a text character.
+   Characters in CSS "content" (like "+" or "▼") can be read aloud by some
+   screen readers, giving "plus Shipping times". Borders are silent, and
+   they stay visible in Windows contrast themes. */
+.accordion__summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: var(--space-2);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);          /* points down = "can open" */
+  transition: transform var(--duration-base) var(--easing);
+}
+
+.accordion__item[open] > .accordion__summary::after {
+  transform: rotate(-135deg);        /* points up = "can close" */
+}
+
+.accordion__panel {
+  padding: 0 var(--space-2) var(--space-4);
+}
+
+.accordion__panel > :last-child {
+  margin-bottom: 0;
+}

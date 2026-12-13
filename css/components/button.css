@@ -1,0 +1,151 @@
+/* ==========================================================================
+   A11yKit · components/button.css
+   --------------------------------------------------------------------------
+   Always style a real <button>. A <div> or <span> with a click handler:
+     - can't be reached with Tab
+     - doesn't respond to Enter or Space
+     - isn't announced as "button" by screen readers
+   You'd have to rebuild all of that by hand. <button> gives it for free.
+
+   Rule of thumb:
+     goes somewhere   → <a href>      ("link")
+     does something   → <button>      ("button")
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+
+  /* WCAG 2.2: 2.5.8 Target Size. 44px minimum in both directions. */
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+  padding: var(--space-2) var(--space-5);
+
+  /* A 2px border on EVERY variant, even when it's the same color as the
+     background. In Windows forced-colors mode backgrounds disappear but
+     borders stay, so this border is what keeps the button visible. */
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  text-decoration: none;  /* in case .btn is used on an <a> */
+  cursor: pointer;
+
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    border-color var(--duration-fast) var(--easing);
+}
+
+/* Icons inside buttons are decoration; the text or aria-label does the
+   naming. They scale with the text (1.25em) rather than a fixed px size. */
+.btn svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  fill: currentColor;  /* icon always matches the label color, in every theme */
+}
+
+
+/* --------------------------------------------------------------------------
+   Variants
+   -------------------------------------------------------------------------- */
+
+/* Primary: the single most important action in an area. */
+.btn--primary {
+  background-color: var(--color-action-bg);
+  border-color: var(--color-action-bg);
+  color: var(--color-action-text);          /* 6.7:1 light, 9:1 dark */
+}
+
+.btn--primary:hover {
+  background-color: var(--color-action-bg-hover);
+  border-color: var(--color-action-bg-hover);
+}
+
+/* Secondary: outlined. The border is 3:1+ against the page, so the button
+   shape is still clear to people with low vision (WCAG 1.4.11). */
+.btn--secondary {
+  background-color: transparent;
+  border-color: var(--color-action-bg);
+  color: var(--color-link);
+}
+
+.btn--secondary:hover {
+  background-color: var(--color-surface);
+  text-decoration: underline;
+}
+
+/* Icon-only: square. It MUST still have an accessible name (aria-label or
+   visually hidden text), otherwise a screen reader only says "button". */
+.btn--icon {
+  padding: var(--space-2);
+}
+
+
+/* --------------------------------------------------------------------------
+   Disabled states
+   --------------------------------------------------------------------------
+   Two different tools for two different jobs:
+
+   disabled (HTML attribute)
+     The button is removed from Tab order and can't be clicked. Some screen
+     reader users will never find it, so they don't know it exists or why
+     it's unavailable.
+
+   aria-disabled="true"
+     The button stays focusable and is announced as "dimmed" or
+     "unavailable", so users can discover it and read a hint (linked with
+     aria-describedby) explaining what to do. The browser does NOT block
+     clicks, so your script must ignore them.
+
+   Both get the same look, so sighted users see one consistent state.
+   -------------------------------------------------------------------------- */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background-color: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+
+  /* A dashed border is a second cue besides color, so the disabled state
+     is still clear without color vision (WCAG 1.4.1 Use of Color). */
+  border-style: dashed;
+  border-color: var(--color-disabled-text);
+}
+
+/* Hover shouldn't suggest a disabled button is clickable. */
+.btn:disabled:hover,
+.btn[aria-disabled="true"]:hover {
+  background-color: var(--color-disabled-bg);
+  text-decoration: none;
+}
+
+
+/* --------------------------------------------------------------------------
+   Forced colors (Windows Contrast themes)
+   -------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  .btn {
+    border-color: ButtonText;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Button group helper: wraps on small screens instead of overflowing.
+   -------------------------------------------------------------------------- */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}

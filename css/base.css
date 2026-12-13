@@ -1,0 +1,223 @@
+/* ==========================================================================
+   A11yKit · base.css
+   --------------------------------------------------------------------------
+   Page-wide rules: a light reset, readable typography, a visible focus
+   ring on every interactive element, and small helpers.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   Light reset
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Never use font-size in px on html: it would override the user's
+     browser font size. 100% respects whatever they chose. */
+  font-size: 100%;
+
+  /* Stop iOS from enlarging text by itself on rotation, but still allow
+     the user to zoom. We NEVER disable zoom (no maximum-scale=1). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  /* When jumping to an anchor (skip link, nav links), leave room above the
+     target so nothing ends up hidden under the edge of the screen.
+     Supports WCAG 2.2: 2.4.11 Focus Not Obscured. */
+  scroll-padding-top: var(--space-6);
+}
+
+/* Smooth scrolling only for people who haven't asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* The hidden attribute must ALWAYS hide. The browser's own rule for it is
+   weak, so any display value we set (like display:block on svg above, or
+   display:inline-flex on .btn) would beat it and show the element anyway.
+   That's a real bug: hidden content that sighted users can see but the
+   code thinks is hidden. */
+[hidden] {
+  display: none !important;
+}
+
+/* Form controls don't inherit fonts by default; make them match the page. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+
+/* --------------------------------------------------------------------------
+   Typography
+   -------------------------------------------------------------------------- */
+h1, h2, h3, h4 {
+  margin: 0 0 var(--space-3);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+}
+
+h1 { font-size: var(--font-size-2xl); }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-md); }
+h4 { font-size: var(--font-size-base); }
+
+p, ul, ol, dl, table, pre {
+  margin: 0 0 var(--space-4);
+}
+
+p, li {
+  max-width: var(--measure);
+}
+
+/* LINKS ARE UNDERLINED. Color alone isn't enough to show something is a
+   link, because about 1 in 12 men have a color vision deficiency
+   (WCAG 1.4.1 Use of Color). */
+a {
+  color: var(--color-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 3px;
+}
+
+code {
+  font-family: var(--font-family-mono);
+  font-size: 0.9em;
+}
+
+
+/* --------------------------------------------------------------------------
+   Focus indicator
+   --------------------------------------------------------------------------
+   Keyboard users need to see where they are at all times
+   (WCAG 2.4.7 Focus Visible).
+
+   :focus-visible shows the ring when the browser thinks it's useful
+   (keyboard use), but not on every mouse click. Text inputs always show
+   it, because you need to know where you're typing.
+
+   We NEVER write "outline: none" without a replacement. That is one of
+   the most common accessibility bugs on the web.
+   -------------------------------------------------------------------------- */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Elements we move focus to with JavaScript (main content after the skip
+   link, an error summary) get tabindex="-1". They aren't controls, so a big
+   ring would be misleading; the screen reader announcement is the cue. */
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+
+/* --------------------------------------------------------------------------
+   .visually-hidden
+   --------------------------------------------------------------------------
+   Hides text from sight but KEEPS it for screen readers. Used for things
+   like "(opens in a dialog)" or naming an icon-only button.
+
+   Why not display:none? display:none and visibility:hidden also hide
+   content from screen readers. This technique shrinks the box to 1px and
+   clips it, so it is still in the page and gets read out.
+   -------------------------------------------------------------------------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Skip link
+   --------------------------------------------------------------------------
+   The first focusable thing on the page. A keyboard user presses Tab once
+   and can jump straight to the main content, instead of tabbing through
+   the header and every nav link on every page (WCAG 2.4.1 Bypass Blocks).
+
+   It sits off-screen until focused, then slides into view. It must become
+   VISIBLE on focus: a sighted keyboard user needs to see it too.
+   -------------------------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1000;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-action-bg);
+  color: var(--color-action-text);
+  font-weight: var(--font-weight-bold);
+  border-radius: var(--radius-sm);
+  transform: translateY(-200%);
+  transition: transform var(--duration-fast) var(--easing);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+
+/* --------------------------------------------------------------------------
+   Windows High Contrast / forced colors
+   --------------------------------------------------------------------------
+   In Windows "Contrast themes" the browser replaces OUR colors with the
+   user's chosen system colors, and removes background colors and
+   box-shadows. Outlines and borders survive, which is why our focus ring
+   uses outline and not box-shadow. Here we make sure the ring uses the
+   system "Highlight" color.
+   -------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Reduced motion safety net
+   --------------------------------------------------------------------------
+   Duration tokens are already 0 under reduce-motion (see tokens.css). This
+   also catches any animation that forgot to use a token.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

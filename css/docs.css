@@ -1,0 +1,215 @@
+/* ==========================================================================
+   A11yKit · docs.css
+   --------------------------------------------------------------------------
+   Styles for the SHOWCASE PAGE only (demo boxes, WCAG notes, code
+   samples). Not part of the component library: a project using A11yKit
+   would load tokens, base, layout and components, but not this file.
+   ========================================================================== */
+
+/* ---------- Intro ---------- */
+.intro {
+  margin-bottom: var(--space-7);
+}
+
+.intro__lead {
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.principles li {
+  padding: var(--space-4);
+  border: var(--border-width-ui) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.principles strong {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+
+/* ---------- One section per component ---------- */
+.doc-section {
+  margin-bottom: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 2px solid var(--color-border-subtle);
+}
+
+.doc-section__summary {
+  color: var(--color-text-muted);
+}
+
+/* Live demo area */
+.demo {
+  margin: var(--space-5) 0;
+  padding: var(--space-5);
+  border: var(--border-width-ui) solid var(--color-border-ui);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.demo__label {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.demo__row + .demo__row {
+  margin-top: var(--space-5);
+}
+
+.demo__caption {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+
+/* ---------- WCAG criteria + "why it matters" ---------- */
+.doc-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+@media (min-width: 48em) {
+  .doc-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.doc-notes h3 {
+  font-size: var(--font-size-base);
+}
+
+.criteria {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.criteria li {
+  margin-bottom: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-border-ui);
+}
+
+.criteria strong {
+  display: block;
+}
+
+.why {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  border: var(--border-width-ui) solid var(--color-border-subtle);
+}
+
+.why > :last-child {
+  margin-bottom: 0;
+}
+
+
+/* ---------- Keyboard table ---------- */
+.kbd-table {
+  width: 100%;
+  max-width: 40rem;
+  border-collapse: collapse;
+}
+
+.kbd-table caption {
+  margin-bottom: var(--space-2);
+  font-weight: var(--font-weight-bold);
+  text-align: left;
+}
+
+.kbd-table th,
+.kbd-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width-ui) solid var(--color-border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.kbd-table th[scope="col"] {
+  border-bottom: 2px solid var(--color-border-ui);
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.05em 0.4em;
+  border: var(--border-width-ui) solid var(--color-border-ui);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-mono);
+  font-size: 0.875em;
+  white-space: nowrap;
+}
+
+
+/* ---------- Code samples ---------- */
+/* Long lines scroll sideways INSIDE the box, so the page itself never
+   scrolls sideways (WCAG 1.4.10 Reflow allows this for code).
+   The <pre> has tabindex="0" so keyboard users can focus it and scroll
+   with the arrow keys; otherwise mouse users could scroll it and keyboard
+   users couldn't. */
+.code-sample {
+  margin-top: var(--space-5);
+}
+
+.code-sample summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.code-sample pre,
+.tabs__panel pre {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  border: var(--border-width-ui) solid var(--color-border-ui);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+
+/* ---------- Small helpers used in demos ---------- */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.demo__regions {
+  margin-top: var(--space-4);
+}
+
+.stack > * + * {
+  margin-top: var(--space-3);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}

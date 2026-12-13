@@ -1,0 +1,87 @@
+/* ==========================================================================
+   A11yKit · components/alert.css
+   --------------------------------------------------------------------------
+   Visual styles for messages. Which ROLE a message gets is decided in the
+   HTML, not here:
+
+     role="status"  POLITE. The screen reader waits until it finishes what
+                    it's saying, then reads the message. Use for success and
+                    progress: "Draft saved", "3 results found".
+
+     role="alert"   ASSERTIVE. Interrupts right away. Use ONLY for urgent,
+                    time-sensitive problems: "Connection lost". Overusing it
+                    is like someone shouting over you all day.
+
+     no role        Static messages that are already on the page when it
+                    loads. Nothing has changed, so there's nothing to announce;
+                    users find them while reading.
+
+   Each type is shown with color + icon + a text label ("Error:"), so the
+   meaning doesn't depend on color (WCAG 1.4.1 Use of Color).
+   ========================================================================== */
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  max-width: 40rem;
+
+  /* Thick left bar + full border: visible in forced-colors mode too. */
+  border: var(--border-width-ui) solid currentColor;
+  border-left-width: 6px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.alert__icon {
+  width: 1.5em;
+  height: 1.5em;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.alert__content > :last-child {
+  margin-bottom: 0;
+}
+
+.alert__title {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Variants: tinted background, colored border/icon/title.
+   Body text stays --color-text (14:1+ on every tint). */
+.alert--info    { background-color: var(--color-info-bg);    border-color: var(--color-info); }
+.alert--success { background-color: var(--color-success-bg); border-color: var(--color-success); }
+.alert--warning { background-color: var(--color-warning-bg); border-color: var(--color-warning); }
+.alert--error   { background-color: var(--color-error-bg);   border-color: var(--color-error); }
+
+.alert--info    :is(.alert__icon, .alert__title) { color: var(--color-info); }
+.alert--success :is(.alert__icon, .alert__title) { color: var(--color-success); }
+.alert--warning :is(.alert__icon, .alert__title) { color: var(--color-warning); }
+.alert--error   :is(.alert__icon, .alert__title) { color: var(--color-error); }
+
+
+/* --------------------------------------------------------------------------
+   Live region containers
+   --------------------------------------------------------------------------
+   IMPORTANT: a live region must ALREADY BE IN THE PAGE (empty) before you
+   put a message in it. Screen readers start watching regions when the page
+   loads. If you insert a brand-new <div role="alert"> along with its text,
+   many screen readers miss it completely.
+
+   So the container is always there; JS only changes what's inside.
+
+   Don't hide the empty container with display:none or visibility:hidden.
+   That removes it from the accessibility tree, and showing it later counts
+   as a "new" region, which brings back the same problem. The container has
+   no padding or border of its own (the .alert inside carries the styling),
+   so when empty it is 0px tall anyway.
+   -------------------------------------------------------------------------- */
+.live-region {
+  margin: 0;
+  padding: 0;
+}
